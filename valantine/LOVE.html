@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Be My Valentine 💖</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: linear-gradient(135deg, #ff4d6d, #ff758f);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: white;
+}
+
+/* ---------- FIRST SCREEN ---------- */
+
+.container {
+  text-align: center;
+}
+
+.buttons {
+  position: relative;
+  height: 260px;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+button {
+  padding: 15px 35px;
+  font-size: 1.2rem;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  user-select: none;
+}
+
+#yes {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  color: #ff4d6d;
+  font-weight: bold;
+}
+
+#no {
+  position: absolute;
+  top: 140px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ff1e56;
+  color: white;
+}
+
+/* ---------- YES SCREEN ---------- */
+
+.yes-screen {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, #ff8fab, #ff4d6d);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.big-heart {
+  font-size: 5rem;
+  animation: heartbeat 1s infinite;
+}
+
+.falling-heart {
+  position: absolute;
+  top: -50px;
+  font-size: 1.5rem;
+  animation: fall linear forwards;
+}
+
+.teddy, .kiss {
+  opacity: 0;
+  animation: fadeIn 1s forwards;
+}
+
+.teddy {
+  font-size: 5rem;
+  margin-top: 20px;
+}
+
+.kiss {
+  font-size: 2rem;
+  margin-top: 10px;
+}
+
+.fade-out {
+  animation: fadeOut 0.6s forwards;
+}
+
+.flying-kiss {
+  position: absolute;
+  font-size: 3rem;
+  animation: flyKiss 2s forwards;
+}
+
+.final-text {
+  font-size: 2.5rem;
+  font-weight: bold;
+  margin-top: 15px;
+  opacity: 0;
+  animation: fadeIn 1s forwards;
+}
+
+.final-heart {
+  font-size: 4rem;
+  animation: heartbeat 1s infinite;
+  margin-top: 10px;
+}
+
+/* ---------- ANIMATIONS ---------- */
+
+@keyframes heartbeat {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh);
+    opacity: 0;
+  }
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; }
+}
+
+@keyframes flyKiss {
+  from {
+    transform: translate(-200px, 100px) scale(0.5);
+    opacity: 0;
+  }
+  to {
+    transform: translate(200px, -150px) scale(1.2);
+    opacity: 1;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Will you be my Valentine? 💘</h1>
+  <p>Choose wisely… 😏</p>
+
+  <div class="buttons" id="playArea">
+    <button id="yes">YES 💖</button>
+    <button id="no">NO 😤</button>
+  </div>
+</div>
+
+<script>
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const playArea = document.getElementById("playArea");
+
+let escapeCount = 0;
+const MAX_ESCAPES = 10;
+
+/* ---------- NO BUTTON ---------- */
+function moveNoButton() {
+  escapeCount++;
+
+  let x, y;
+
+  if (escapeCount <= MAX_ESCAPES) {
+    const area = playArea.getBoundingClientRect();
+    const btn = noBtn.getBoundingClientRect();
+    x = Math.random() * (area.width - btn.width);
+    y = Math.random() * (area.height - btn.height);
+  } else {
+    const dirs = [
+      { x: -300, y: Math.random() * window.innerHeight },
+      { x: window.innerWidth + 300, y: Math.random() * window.innerHeight },
+      { x: Math.random() * window.innerWidth, y: -300 },
+      { x: Math.random() * window.innerWidth, y: window.innerHeight + 300 }
+    ];
+    const d = dirs[Math.floor(Math.random() * dirs.length)];
+    x = d.x; y = d.y;
+  }
+
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+}
+
+noBtn.addEventListener("mouseenter", moveNoButton);
+noBtn.addEventListener("click", moveNoButton);
+
+/* ---------- YES BUTTON ---------- */
+yesBtn.addEventListener("click", () => {
+  document.body.innerHTML = `
+    <div class="yes-screen" id="yesScreen">
+      <div class="big-heart">❤️</div>
+    </div>
+  `;
+
+  const screen = document.getElementById("yesScreen");
+
+  // Heart rain (3s)
+  const rain = setInterval(() => {
+    const h = document.createElement("div");
+    h.className = "falling-heart";
+    h.innerText = "💖";
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.animationDuration = (2 + Math.random() * 2) + "s";
+    screen.appendChild(h);
+    setTimeout(() => h.remove(), 4000);
+  }, 150);
+
+  setTimeout(() => {
+    clearInterval(rain);
+
+    const teddy = document.createElement("div");
+    teddy.className = "teddy";
+    teddy.innerText = "🧸";
+
+    const kiss = document.createElement("div");
+    kiss.className = "kiss";
+    kiss.innerText = "A kiss for you 😘";
+
+    screen.appendChild(teddy);
+    screen.appendChild(kiss);
+
+    // After 2s → remove teddy, show flying kiss
+    setTimeout(() => {
+      teddy.classList.add("fade-out");
+      kiss.classList.add("fade-out");
+
+      setTimeout(() => {
+        teddy.remove();
+        kiss.remove();
+
+        const fly = document.createElement("div");
+        fly.className = "flying-kiss";
+        fly.innerText = "💋";
+
+        const text = document.createElement("div");
+        text.className = "final-text";
+        text.innerText = "I love u meri jaan";
+
+        const heart = document.createElement("div");
+        heart.className = "final-heart";
+        heart.innerText = "❤️";
+
+        screen.appendChild(fly);
+        screen.appendChild(text);
+        screen.appendChild(heart);
+      }, 600);
+    }, 2000);
+
+  }, 3000);
+});
+</script>
+
+</body>
+</html>
